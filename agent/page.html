@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ops Planning Agent</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 48px auto; padding: 0 20px; color: #1c1c1a; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p { margin: 0 0 24px; color: #5c5c57; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid #b9b9b2; border-radius: 6px; }
+  button { font: inherit; padding: 10px 18px; border: 0; border-radius: 6px; background: #1f5fbf; color: #fff; }
+  button:disabled { background: #8a8a85; }
+  #answer { margin: 28px 0 8px; font-size: 18px; }
+  #status { color: #5c5c57; }
+  pre { background: #f4f4f0; padding: 12px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+</style>
+<h1>Ops Planning Agent</h1>
+<p>Ask about stock, demand, suppliers or planning policy. All data is synthetic.</p>
+<form id="form">
+  <input id="q" aria-label="Question" value="What is the chance SKU-004 runs out in the next 30 days?" maxlength="500" required>
+  <button id="go">Ask</button>
+</form>
+<div id="answer" aria-live="polite"></div>
+<div id="status"></div>
+<div id="steps"></div>
+<script>
+const $ = id => document.getElementById(id);
+const LABEL = {ok: "Every number was found in a tool result", not_available: "The data does not contain this",
+  unverified: "Not verified: the answer has values no tool returned", gave_up: "Stopped: too many steps"};
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("go").disabled = true; $("answer").textContent = "Working..."; $("status").textContent = ""; $("steps").replaceChildren();
+  try {
+    const res = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: $("q").value})});
+    const r = await res.json();
+    if (!res.ok) throw new Error(typeof r.detail === "string" ? r.detail : "The question was not accepted.");
+    $("answer").textContent = r.answer || "No answer.";
+    $("status").textContent = `${LABEL[r.status]}. ${r.seconds} s.`;
+    for (const s of r.steps) {
+      const pre = document.createElement("pre");
+      pre.textContent = `${s.tool} ${s.arguments}\n${JSON.stringify(s.output)}`;
+      $("steps").append(pre);
+    }
+  } catch (err) { $("answer").textContent = err.message; }
+  $("go").disabled = false;
+};
+</script>
+</html>

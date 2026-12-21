@@ -1,0 +1,10 @@
+{"question": "How many units of SKU-002 do we have on hand?", "tool": "run_sql", "sql": "SELECT on_hand FROM inventory WHERE sku='SKU-002'"}
+{"question": "How many suppliers do we have?", "tool": "run_sql", "sql": "SELECT count(*) FROM suppliers"}
+{"question": "What was total demand for SKU-006 in October 2026?", "tool": "run_sql", "sql": "SELECT sum(units) FROM demand WHERE sku='SKU-006' AND date LIKE '2026-10%'"}
+{"question": "How many units of SKU-005 will we need over the next 14 days?", "tool": "forecast_demand", "args": {"sku": "SKU-005", "days": 14}, "field": "total_units"}
+{"question": "What is the reorder point for SKU-002?", "tool": "stockout_risk", "args": {"sku": "SKU-002", "days": 30}, "field": "reorder_point"}
+{"question": "When can we use air freight?", "tool": "search_policy", "contains": ["40"]}
+{"question": "How often are SKUs costing more than 200 dollars counted?", "tool": "search_policy", "contains": ["month"]}
+{"question": "What is the warranty period for the turbocharger?", "unavailable": true}
+{"question": "How many people work in the planning team?", "unavailable": true}
+{"question": "Which supplier provides the wiring harness?", "tool": "run_sql", "sql": "SELECT name FROM suppliers JOIN skus USING(supplier_id) WHERE description='Wiring harness'"}

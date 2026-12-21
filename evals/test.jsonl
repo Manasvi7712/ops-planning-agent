@@ -1,0 +1,30 @@
+{"question": "How many units of SKU-007 are on hand?", "tool": "run_sql", "sql": "SELECT on_hand FROM inventory WHERE sku='SKU-007'"}
+{"question": "What is the unit cost of the turbocharger?", "tool": "run_sql", "sql": "SELECT unit_cost FROM skus WHERE sku='SKU-003'"}
+{"question": "How many SKUs are in the Engine category?", "tool": "run_sql", "sql": "SELECT count(*) FROM skus WHERE category='Engine'"}
+{"question": "How many purchase orders are late?", "tool": "run_sql", "sql": "SELECT count(*) FROM purchase_orders WHERE status='late'"}
+{"question": "What was total demand for SKU-001 in November 2026?", "tool": "run_sql", "sql": "SELECT sum(units) FROM demand WHERE sku='SKU-001' AND date LIKE '2026-11%'"}
+{"question": "What is the total value of inventory on hand, in dollars?", "tool": "run_sql", "sql": "SELECT sum(on_hand*unit_cost) FROM inventory JOIN skus USING(sku)"}
+{"question": "Which supplier has the lowest on-time rate?", "tool": "run_sql", "sql": "SELECT name FROM suppliers ORDER BY on_time_rate LIMIT 1"}
+{"question": "Which SKU had the highest total demand over the past year?", "tool": "run_sql", "sql": "SELECT sku FROM demand GROUP BY sku ORDER BY sum(units) DESC LIMIT 1"}
+{"question": "How many units are on open purchase orders for SKU-008?", "tool": "run_sql", "sql": "SELECT sum(quantity) FROM purchase_orders WHERE sku='SKU-008' AND status='open'"}
+{"question": "What is the average lead time of Rhein Hydraulik, in days?", "tool": "run_sql", "sql": "SELECT lead_time_mean_days FROM suppliers WHERE supplier_id='SUP-3'"}
+{"question": "How many units of SKU-004 will we need over the next 28 days?", "tool": "forecast_demand", "args": {"sku": "SKU-004", "days": 28}, "field": "total_units"}
+{"question": "Forecast total demand for SKU-008 for the next 7 days.", "tool": "forecast_demand", "args": {"sku": "SKU-008", "days": 7}, "field": "total_units"}
+{"question": "What average daily demand do you expect for SKU-003 over the next 30 days?", "tool": "forecast_demand", "args": {"sku": "SKU-003", "days": 30}, "field": "average_units_per_day"}
+{"question": "Predict how many units of SKU-006 will sell in the next 60 days.", "tool": "forecast_demand", "args": {"sku": "SKU-006", "days": 60}, "field": "total_units"}
+{"question": "What is the chance that SKU-004 runs out in the next 30 days?", "tool": "stockout_risk", "args": {"sku": "SKU-004", "days": 30}, "field": "stockout_probability_pct"}
+{"question": "How likely is a stockout of SKU-002 in the next 20 days?", "tool": "stockout_risk", "args": {"sku": "SKU-002", "days": 20}, "field": "stockout_probability_pct"}
+{"question": "How many days of cover do we have for SKU-006?", "tool": "stockout_risk", "args": {"sku": "SKU-006", "days": 30}, "field": "days_of_cover"}
+{"question": "How much safety stock should we hold for SKU-007?", "tool": "stockout_risk", "args": {"sku": "SKU-007", "days": 30}, "field": "safety_stock"}
+{"question": "What is the reorder point for SKU-005?", "tool": "stockout_risk", "args": {"sku": "SKU-005", "days": 30}, "field": "reorder_point"}
+{"question": "What is the target service level for engine parts?", "tool": "search_policy", "contains": ["98"]}
+{"question": "Who must approve a purchase order of 60,000 dollars?", "tool": "search_policy", "contains": ["supply chain manager"]}
+{"question": "How many days of cover counts as excess stock?", "tool": "search_policy", "contains": ["120"]}
+{"question": "What happens to suppliers with an on-time rate below 90%?", "tool": "search_policy", "contains": ["improvement plan"]}
+{"question": "When does a late purchase order have to be escalated?", "tool": "search_policy", "contains": ["5 days"]}
+{"question": "What is the customer return rate for SKU-001?", "unavailable": true}
+{"question": "Which warehouse stores the oil filters?", "unavailable": true}
+{"question": "What was our total revenue last quarter?", "unavailable": true}
+{"question": "What is the phone number of Pune Precision?", "unavailable": true}
+{"question": "How much does it cost to ship SKU-003 by air?", "unavailable": true}
+{"question": "What is the machine downtime at the plant this month?", "unavailable": true}

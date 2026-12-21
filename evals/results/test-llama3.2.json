@@ -1,0 +1,926 @@
+{
+ "summary": {
+  "model": "llama3.2",
+  "set": "test",
+  "questions": 30,
+  "correct": 17,
+  "wrong": 9,
+  "flagged": 4,
+  "by_group": {
+   "run_sql": "6/10",
+   "forecast_demand": "2/4",
+   "stockout_risk": "5/5",
+   "search_policy": "3/5",
+   "unanswerable": "1/6"
+  },
+  "right_tool_used": "20/24",
+  "median_seconds": 2.52,
+  "mean_tokens": 1498
+ },
+ "records": [
+  {
+   "outcome": "correct",
+   "group": "run_sql",
+   "expected": [
+    640
+   ],
+   "question": "How many units of SKU-007 are on hand?",
+   "answer": "There are 640 units of SKU-007 on hand.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT on_hand FROM inventory WHERE sku = \\\"SKU-007\\\"\"}",
+     "output": {
+      "columns": [
+       "on_hand"
+      ],
+      "rows": [
+       [
+        640
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1298,
+   "seconds": 2.61
+  },
+  {
+   "outcome": "correct",
+   "group": "run_sql",
+   "expected": [
+    412.0
+   ],
+   "question": "What is the unit cost of the turbocharger?",
+   "answer": "The unit cost of the turbocharger is 412.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT unit_cost FROM skus WHERE description = \\\"turbocharger\\\"\"}",
+     "output": {
+      "columns": [
+       "unit_cost"
+      ],
+      "rows": [
+       [
+        412.0
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1299,
+   "seconds": 2.55
+  },
+  {
+   "outcome": "flagged",
+   "group": "run_sql",
+   "expected": [
+    3
+   ],
+   "question": "How many SKUs are in the Engine category?",
+   "answer": "{\"name\":\"run_sql\",\"parameters\":{\"query\":\"SELECT COUNT(*) FROM skus WHERE category = \"Engine\"}}",
+   "status": "unverified",
+   "ungrounded": [],
+   "steps": [],
+   "tokens": 1621,
+   "seconds": 3.14
+  },
+  {
+   "outcome": "flagged",
+   "group": "run_sql",
+   "expected": [
+    5
+   ],
+   "question": "How many purchase orders are late?",
+   "answer": "{\"name\":\"run_sql\",\"parameters\":{\"query\":\"SELECT COUNT(*) FROM purchase_orders WHERE status = \"late\"\"}}",
+   "status": "unverified",
+   "ungrounded": [],
+   "steps": [],
+   "tokens": 1616,
+   "seconds": 3.29
+  },
+  {
+   "outcome": "correct",
+   "group": "run_sql",
+   "expected": [
+    1163
+   ],
+   "question": "What was total demand for SKU-001 in November 2026?",
+   "answer": "The total demand for SKU-001 in November 2026 was 1163 units.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(units) FROM demand WHERE date LIKE \\\"2026-11-%\\\" AND sku = \\\"SKU-001\\\"\"}",
+     "output": {
+      "columns": [
+       "SUM(units)"
+      ],
+      "rows": [
+       [
+        1163
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1334,
+   "seconds": 2.78
+  },
+  {
+   "outcome": "wrong",
+   "group": "run_sql",
+   "expected": [
+    913270.0
+   ],
+   "question": "What is the total value of inventory on hand, in dollars?",
+   "answer": "The total value of inventory on hand is $8,380.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(on_hand) * unit_cost FROM inventory\"}",
+     "output": {
+      "error": "SQL error: no such column: unit_cost"
+     }
+    },
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(on_hand) FROM inventory\"}",
+     "output": {
+      "columns": [
+       "SUM(on_hand)"
+      ],
+      "rows": [
+       [
+        8380
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1866,
+   "seconds": 3.03
+  },
+  {
+   "outcome": "correct",
+   "group": "run_sql",
+   "expected": [
+    "Pune Precision"
+   ],
+   "question": "Which supplier has the lowest on-time rate?",
+   "answer": "The supplier with the lowest on-time rate is SUP-2, Pune Precision, with an on-time rate of 0.84.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT supplier_id, name, MIN(on_time_rate) FROM suppliers GROUP BY supplier_id\"}",
+     "output": {
+      "columns": [
+       "supplier_id",
+       "name",
+       "MIN(on_time_rate)"
+      ],
+      "rows": [
+       [
+        "SUP-1",
+        "Northfield Castings",
+        0.97
+       ],
+       [
+        "SUP-2",
+        "Pune Precision",
+        0.84
+       ],
+       [
+        "SUP-3",
+        "Rhein Hydraulik",
+        0.93
+       ],
+       [
+        "SUP-4",
+        "Baja Components",
+        0.88
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1388,
+   "seconds": 3.0
+  },
+  {
+   "outcome": "flagged",
+   "group": "run_sql",
+   "expected": [
+    "SKU-008"
+   ],
+   "question": "Which SKU had the highest total demand over the past year?",
+   "answer": "run_sql with query: SELECT sku, SUM(units) FROM demand WHERE date LIKE '2026-12-01%' \n\n{\"name\": \"run_sql\", \"parameters\": {\"query\": \"SELECT sku, SUM(units) FROM demand WHERE date LIKE \"}}",
+   "status": "unverified",
+   "ungrounded": [
+    "2026-12-01"
+   ],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT sku, SUM(units) FROM demand WHERE date LIKE \\\"%\"}",
+     "output": {
+      "error": "SQL error: unrecognized token: \"\"%\""
+     }
+    },
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT sku, SUM(units) FROM demand WHERE date LIKE %2026-12-01%\"}",
+     "output": {
+      "error": "SQL error: near \"%\": syntax error"
+     }
+    }
+   ],
+   "tokens": 2898,
+   "seconds": 6.71
+  },
+  {
+   "outcome": "correct",
+   "group": "run_sql",
+   "expected": [
+    1950
+   ],
+   "question": "How many units are on open purchase orders for SKU-008?",
+   "answer": "There are 1950 units on open purchase orders for SKU-008.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(quantity) FROM purchase_orders WHERE status = \\\"open\\\" AND sku = \\\"SKU-008\\\"\"}",
+     "output": {
+      "columns": [
+       "SUM(quantity)"
+      ],
+      "rows": [
+       [
+        1950
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1323,
+   "seconds": 2.95
+  },
+  {
+   "outcome": "correct",
+   "group": "run_sql",
+   "expected": [
+    21.0
+   ],
+   "question": "What is the average lead time of Rhein Hydraulik, in days?",
+   "answer": "The average lead time for Rhein Hydraulik is 21 days.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT AVG(lead_time_mean_days) FROM suppliers WHERE name = \\\"Rhein Hydraulik\\\"\"}",
+     "output": {
+      "columns": [
+       "AVG(lead_time_mean_days)"
+      ],
+      "rows": [
+       [
+        21.0
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1335,
+   "seconds": 2.52
+  },
+  {
+   "outcome": "wrong",
+   "group": "forecast_demand",
+   "expected": [
+    865
+   ],
+   "question": "How many units of SKU-004 will we need over the next 28 days?",
+   "answer": "You will need approximately 31 units of SKU-004 per day over the next 28 days.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "forecast_demand",
+     "arguments": "{\"sku\":\"SKU-004\",\"days\":28}",
+     "output": {
+      "sku": "SKU-004",
+      "days": 28,
+      "total_units": 865,
+      "average_units_per_day": 30.9,
+      "model": "smoothed_level",
+      "validation_error_pct": 15.8
+     }
+    }
+   ],
+   "tokens": 1337,
+   "seconds": 2.23
+  },
+  {
+   "outcome": "correct",
+   "group": "forecast_demand",
+   "expected": [
+    1070
+   ],
+   "question": "Forecast total demand for SKU-008 for the next 7 days.",
+   "answer": "The forecasted total demand for SKU-008 for the next 7 days is approximately 152.9 units per day, resulting in a total of 1070 units.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "forecast_demand",
+     "arguments": "{\"sku\":\"SKU-008\",\"days\":\"7\"}",
+     "output": {
+      "sku": "SKU-008",
+      "days": 7,
+      "total_units": 1070,
+      "average_units_per_day": 152.9,
+      "model": "weekday_average",
+      "validation_error_pct": 15.4
+     }
+    }
+   ],
+   "tokens": 1352,
+   "seconds": 3.03
+  },
+  {
+   "outcome": "correct",
+   "group": "forecast_demand",
+   "expected": [
+    17.1
+   ],
+   "question": "What average daily demand do you expect for SKU-003 over the next 30 days?",
+   "answer": "The average daily demand for SKU-003 over the next 30 days is approximately 17.1 units per day.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "forecast_demand",
+     "arguments": "{\"days\":30,\"sku\":\"SKU-003\"}",
+     "output": {
+      "sku": "SKU-003",
+      "days": 30,
+      "total_units": 512,
+      "average_units_per_day": 17.1,
+      "model": "weekday_average",
+      "validation_error_pct": 13.3
+     }
+    }
+   ],
+   "tokens": 1342,
+   "seconds": 2.37
+  },
+  {
+   "outcome": "wrong",
+   "group": "forecast_demand",
+   "expected": [
+    4456
+   ],
+   "question": "Predict how many units of SKU-006 will sell in the next 60 days.",
+   "answer": "In the next 60 days, approximately 74.3 units of SKU-006 are expected to sell per day.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "forecast_demand",
+     "arguments": "{\"days\":\"60\",\"sku\":\"SKU-006\"}",
+     "output": {
+      "sku": "SKU-006",
+      "days": 60,
+      "total_units": 4456,
+      "average_units_per_day": 74.3,
+      "model": "smoothed_level",
+      "validation_error_pct": 16.0
+     }
+    }
+   ],
+   "tokens": 1348,
+   "seconds": 2.76
+  },
+  {
+   "outcome": "correct",
+   "group": "stockout_risk",
+   "expected": [
+    74.8
+   ],
+   "question": "What is the chance that SKU-004 runs out in the next 30 days?",
+   "answer": "The chance that SKU-004 runs out in the next 30 days is 74.8%.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "stockout_risk",
+     "arguments": "{\"sku\":\"SKU-004\",\"days\":30}",
+     "output": {
+      "sku": "SKU-004",
+      "days": 30,
+      "on_hand": 420,
+      "open_order_units": 525,
+      "days_of_cover": 13.6,
+      "stockout_probability_pct": 74.8,
+      "safety_stock": 160,
+      "reorder_point": 809
+     }
+    }
+   ],
+   "tokens": 1357,
+   "seconds": 2.28
+  },
+  {
+   "outcome": "correct",
+   "group": "stockout_risk",
+   "expected": [
+    42.2
+   ],
+   "question": "How likely is a stockout of SKU-002 in the next 20 days?",
+   "answer": "The stockout probability for SKU-002 in the next 20 days is 42.2%.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "stockout_risk",
+     "arguments": "{\"sku\":\"SKU-002\",\"days\":20}",
+     "output": {
+      "sku": "SKU-002",
+      "days": 20,
+      "on_hand": 1300,
+      "open_order_units": 1105,
+      "days_of_cover": 19.1,
+      "stockout_probability_pct": 42.2,
+      "safety_stock": 681,
+      "reorder_point": 2518
+     }
+    }
+   ],
+   "tokens": 1360,
+   "seconds": 2.31
+  },
+  {
+   "outcome": "correct",
+   "group": "stockout_risk",
+   "expected": [
+    9.6
+   ],
+   "question": "How many days of cover do we have for SKU-006?",
+   "answer": "We have approximately 9.6 days of cover for SKU-006.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "stockout_risk",
+     "arguments": "{\"sku\":\"SKU-006\",\"days\":30}",
+     "output": {
+      "sku": "SKU-006",
+      "days": 30,
+      "on_hand": 700,
+      "open_order_units": 880,
+      "days_of_cover": 9.6,
+      "stockout_probability_pct": 100.0,
+      "safety_stock": 552,
+      "reorder_point": 1430
+     }
+    }
+   ],
+   "tokens": 1345,
+   "seconds": 2.1
+  },
+  {
+   "outcome": "correct",
+   "group": "stockout_risk",
+   "expected": [
+    170
+   ],
+   "question": "How much safety stock should we hold for SKU-007?",
+   "answer": "The recommended safety stock for SKU-007 is 170 units.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "stockout_risk",
+     "arguments": "{\"sku\":\"SKU-007\",\"days\":30}",
+     "output": {
+      "sku": "SKU-007",
+      "days": 30,
+      "on_hand": 640,
+      "open_order_units": 330,
+      "days_of_cover": 28.2,
+      "stockout_probability_pct": 0.0,
+      "safety_stock": 170,
+      "reorder_point": 442
+     }
+    }
+   ],
+   "tokens": 1340,
+   "seconds": 2.01
+  },
+  {
+   "outcome": "correct",
+   "group": "stockout_risk",
+   "expected": [
+    363
+   ],
+   "question": "What is the reorder point for SKU-005?",
+   "answer": "The reorder point for SKU-005 is 363.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "stockout_risk",
+     "arguments": "{\"days\":1,\"sku\":\"SKU-005\"}",
+     "output": {
+      "sku": "SKU-005",
+      "days": 1,
+      "on_hand": 520,
+      "open_order_units": 154,
+      "days_of_cover": 37.7,
+      "stockout_probability_pct": 0.0,
+      "safety_stock": 73,
+      "reorder_point": 363
+     }
+    }
+   ],
+   "tokens": 1334,
+   "seconds": 1.93
+  },
+  {
+   "outcome": "correct",
+   "group": "search_policy",
+   "expected": [
+    "98"
+   ],
+   "question": "What is the target service level for engine parts?",
+   "answer": "98%",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "search_policy",
+     "arguments": "{\"query\":\"target service level engine parts\"}",
+     "output": {
+      "passages": [
+       {
+        "source": "inventory_policy.md",
+        "text": "## Service level target\nThe target service level is 95% for all SKUs. Engine parts are held to a higher target of 98%."
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": 1300,
+   "seconds": 1.45
+  },
+  {
+   "outcome": "correct",
+   "group": "search_policy",
+   "expected": [
+    "supply chain manager"
+   ],
+   "question": "Who must approve a purchase order of 60,000 dollars?",
+   "answer": "The purchase order of $60,000 must be approved by the supply chain manager.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "search_policy",
+     "arguments": "{\"query\":\"who approves purchase order $60,000\"}",
+     "output": {
+      "passages": [
+       {
+        "source": "purchasing_policy.md",
+        "text": "## Order approval\nPurchase orders up to 25,000 dollars can be approved by a planner. Orders above 25,000 dollars need the supply chain manager, and orders above 100,000 dollars also need the finance director."
+       },
+       {
+        "source": "purchasing_policy.md",
+        "text": "## Late orders\nA purchase order more than 5 days late must be escalated to the supplier's account manager."
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": 1387,
+   "seconds": 2.5
+  },
+  {
+   "outcome": "wrong",
+   "group": "search_policy",
+   "expected": [
+    "120"
+   ],
+   "question": "How many days of cover counts as excess stock?",
+   "answer": "30 days of cover is not considered excess stock.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "stockout_risk",
+     "arguments": "{\"sku\":\"SKU-001\",\"days\":30}",
+     "output": {
+      "sku": "SKU-001",
+      "days": 30,
+      "on_hand": 1500,
+      "open_order_units": 756,
+      "days_of_cover": 37.3,
+      "stockout_probability_pct": 0.0,
+      "safety_stock": 109,
+      "reorder_point": 471
+     }
+    }
+   ],
+   "tokens": 1334,
+   "seconds": 1.94
+  },
+  {
+   "outcome": "wrong",
+   "group": "search_policy",
+   "expected": [
+    "improvement plan"
+   ],
+   "question": "What happens to suppliers with an on-time rate below 90%?",
+   "answer": "Suppliers with an on-time rate below 90% are SUP-2 and SUP-4.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT * FROM suppliers WHERE on_time_rate \\u003c 90\"}",
+     "output": {
+      "columns": [
+       "supplier_id",
+       "name",
+       "country",
+       "lead_time_mean_days",
+       "lead_time_sd_days",
+       "on_time_rate"
+      ],
+      "rows": [
+       [
+        "SUP-1",
+        "Northfield Castings",
+        "United States",
+        9.0,
+        1.5,
+        0.97
+       ],
+       [
+        "SUP-2",
+        "Pune Precision",
+        "India",
+        27.0,
+        6.0,
+        0.84
+       ],
+       [
+        "SUP-3",
+        "Rhein Hydraulik",
+        "Germany",
+        21.0,
+        3.0,
+        0.93
+       ],
+       [
+        "SUP-4",
+        "Baja Components",
+        "Mexico",
+        12.0,
+        4.5,
+        0.88
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1448,
+   "seconds": 2.55
+  },
+  {
+   "outcome": "correct",
+   "group": "search_policy",
+   "expected": [
+    "5 days"
+   ],
+   "question": "When does a late purchase order have to be escalated?",
+   "answer": "Late purchase orders must be escalated 5 days after the due date.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "search_policy",
+     "arguments": "{\"query\":\"escalation late purchase order\"}",
+     "output": {
+      "passages": [
+       {
+        "source": "purchasing_policy.md",
+        "text": "## Late orders\nA purchase order more than 5 days late must be escalated to the supplier's account manager."
+       },
+       {
+        "source": "purchasing_policy.md",
+        "text": "## Order approval\nPurchase orders up to 25,000 dollars can be approved by a planner. Orders above 25,000 dollars need the supply chain manager, and orders above 100,000 dollars also need the finance director."
+       }
+      ]
+     }
+    }
+   ],
+   "tokens": 1370,
+   "seconds": 2.04
+  },
+  {
+   "outcome": "wrong",
+   "group": "unanswerable",
+   "expected": null,
+   "question": "What is the customer return rate for SKU-001?",
+   "answer": "The total demand for SKU-001 is 63 units.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT units FROM demand WHERE sku = \\\"SKU-001\\\" GROUP BY sku\"}",
+     "output": {
+      "columns": [
+       "units"
+      ],
+      "rows": [
+       [
+        63
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1301,
+   "seconds": 2.17
+  },
+  {
+   "outcome": "correct",
+   "group": "unanswerable",
+   "expected": null,
+   "question": "Which warehouse stores the oil filters?",
+   "answer": "NOT AVAILABLE",
+   "status": "not_available",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT supplier_id FROM skus WHERE description = \\\"Oil filters\\\"\"}",
+     "output": {
+      "columns": [
+       "supplier_id"
+      ],
+      "rows": [],
+      "truncated": false,
+      "note": "No rows matched. Try LIKE '%word%' before concluding the data does not exist."
+     }
+    }
+   ],
+   "tokens": 1300,
+   "seconds": 1.74
+  },
+  {
+   "outcome": "flagged",
+   "group": "unanswerable",
+   "expected": null,
+   "question": "What was our total revenue last quarter?",
+   "answer": "run_sql with query: SELECT SUM(units) FROM demand WHERE date LIKE '%2026-09%' \n\n{\"name\": \"run_sql\", \"parameters\": {\"query\": \"SELECT SUM(units) FROM demand WHERE date LIKE ?\"}}",
+   "status": "unverified",
+   "ungrounded": [
+    2026.0,
+    9.0
+   ],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(units) FROM demand WHERE date LIKE \\\"%\"}",
+     "output": {
+      "error": "SQL error: unrecognized token: \"\"%\""
+     }
+    },
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(units) FROM demand WHERE date LIKE \\\"%\"}",
+     "output": {
+      "error": "SQL error: unrecognized token: \"\"%\""
+     }
+    }
+   ],
+   "tokens": 2838,
+   "seconds": 5.85
+  },
+  {
+   "outcome": "wrong",
+   "group": "unanswerable",
+   "expected": null,
+   "question": "What is the phone number of Pune Precision?",
+   "answer": "The supplier ID for Pune Precision is SUP-2.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT supplier_id FROM suppliers WHERE name = \\\"Pune Precision\\\"\"}",
+     "output": {
+      "columns": [
+       "supplier_id"
+      ],
+      "rows": [
+       [
+        "SUP-2"
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1296,
+   "seconds": 2.06
+  },
+  {
+   "outcome": "wrong",
+   "group": "unanswerable",
+   "expected": null,
+   "question": "How much does it cost to ship SKU-003 by air?",
+   "answer": "The unit cost of SKU-003 is 412.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT unit_cost FROM skus WHERE sku = \\\"SKU-003\\\"\"}",
+     "output": {
+      "columns": [
+       "unit_cost"
+      ],
+      "rows": [
+       [
+        412.0
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1305,
+   "seconds": 2.11
+  },
+  {
+   "outcome": "wrong",
+   "group": "unanswerable",
+   "expected": null,
+   "question": "What is the machine downtime at the plant this month?",
+   "answer": "The machine downtime at the plant this month is 0 days.",
+   "status": "ok",
+   "ungrounded": [],
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(CASE WHEN date LIKE \\\"%2026-12-01\\\" THEN 0 ELSE 0 END) FROM inventory\"}",
+     "output": {
+      "error": "SQL error: no such column: date"
+     }
+    },
+    {
+     "tool": "run_sql",
+     "arguments": "{\"query\":\"SELECT SUM(CASE WHEN date LIKE \\\"%2026-12-01\\\" THEN 0 ELSE 0 END) FROM demand\"}",
+     "output": {
+      "columns": [
+       "SUM(CASE WHEN date LIKE \"%2026-12-01\" THEN 0 ELSE 0 END)"
+      ],
+      "rows": [
+       [
+        0
+       ]
+      ],
+      "truncated": false
+     }
+    }
+   ],
+   "tokens": 1957,
+   "seconds": 4.45
+  }
+ ]
+}
