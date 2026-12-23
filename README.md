@@ -46,7 +46,9 @@ The same agent, prompts and tools on 30 questions kept separate from the 10 used
 | Wrong answers that looked normal | 9 | 1 |
 | Median time | 2.5 s | 5.6 s |
 
-Qwen3 ran with thinking turned off. On a first tuning run it scored below Llama (4 of 10 against 7), because the agent marked correct refusals as unverified and never explained how to look up a product by name. Fixing the agent mattered as much as changing the model.
+Qwen3 ran with thinking turned off. With thinking on it scored the same 28 of 30 but took 49 s per answer instead of 5.6 s and used 30% more tokens, so thinking stays off.
+
+On a first tuning run it scored below Llama (4 of 10 against 7), because the agent marked correct refusals as unverified and never explained how to look up a product by name. Fixing the agent mattered as much as changing the model.
 
 Llama usually called the right tool (20 of 24 answerable questions) but then answered a nearby question: asked the cost to air-ship a part, it gave the unit cost.
 
@@ -70,9 +72,29 @@ uvicorn agent.api:app          # web page at http://localhost:8000
 ```
 
 ```bash
-python -m pytest               # 33 tests, no model needed
+python -m pytest               # 43 tests, no model needed
 python -m evals.run test       # reproduces one column of the table above
+python -m evals.compare        # compares every saved run
+python -m evals.compare --gate evals/results/test-qwen3_8b-reasoning-none.json   # fails below 90% or >1 wrong
 ```
+
+The gate is for CI: run it after an eval so a model, prompt or tool change that lowers quality fails the build. A test also checks that the reported run still meets the bar.
+
+## Use it from other systems
+
+| Endpoint | What it does |
+|---|---|
+| `POST /ask` | `{"question": "..."}` returns the answer, its status (`ok`, `not_available`, `unverified`, `gave_up`), the tool steps, time and tokens |
+| `GET /metrics` | answers logged so far: count by status, share verified, median and p95 time, mean tokens |
+| `POST /slack/command` | a Slack slash command such as `/ops Which purchase orders are late?`; replies at once, then posts the answer in the channel |
+| `GET /health` | model name, for uptime checks |
+
+Optional settings:
+
+- `API_KEYS=key1,key2` requires an `X-API-Key` header on `/ask` and `/metrics`.
+- `RATE_LIMIT_PER_MIN` (default 30) limits requests per key, or per address when no keys are set.
+- `SLACK_SIGNING_SECRET` turns on the Slack endpoint. Each request's signature and timestamp are checked, and answers go only to Slack's own reply address.
+
 
 To use a hosted model, set `PROVIDER=groq` or `PROVIDER=openai` with its API key, and `MODEL` to pick the model.
 
@@ -81,4 +103,5 @@ To use a hosted model, set `PROVIDER=groq` or `PROVIDER=openai` with its API key
 - All data is synthetic: 8 SKUs, 4 suppliers and one year of demand.
 - 30 questions is a small test set, so a few answers move the score noticeably.
 - The Dockerfile has not been tested yet.
-- The API has no login or rate limit, so it is a demo, not a deployment.
+- API keys and the rate limit are kept in memory on one server; several servers would need a shared store such as Redis.
+- The Slack command has been tested with signed test requests, not yet in a real Slack workspace.

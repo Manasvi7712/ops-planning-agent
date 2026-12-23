@@ -5,15 +5,9 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from agent.data import build
 from agent.grounding import ungrounded
 from agent.loop import run
 from agent.tools import call_tool, forecast_demand, run_sql, search_policy, stockout_risk
-
-
-@pytest.fixture(scope="session")
-def db(tmp_path_factory):
-    return build(tmp_path_factory.mktemp("db") / "ops.db")
 
 
 def scripted(*turns):
